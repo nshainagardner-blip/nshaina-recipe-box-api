@@ -1,5 +1,5 @@
 # Recipe Box API
-
+My local course Copy
 A small, working Flask + SQLite API for keeping recipes. Full CRUD, clean
 status codes - and **no authentication at all**. Anyone who can reach it can
 read, change, or delete anything. In BE104 you fix that: real users, hashed
@@ -36,3 +36,5 @@ curl -X DELETE http://127.0.0.1:5000/recipes/1
 
 `is_public` is stored on every recipe but nothing enforces it yet - by the end
 of Unit 3, private recipes will only be visible to their owners.
+
+Local course copy maintained by N'Shaina.
