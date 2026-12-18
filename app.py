@@ -6,7 +6,7 @@ That is the point: you will add both, lesson by lesson, in Units 2 and 3.
 """
 
 import sqlite3
-
+from werkzeug.security import generate_password_hash
 from flask import Flask, g, jsonify, request
 
 DATABASE = "recipes.db"
@@ -42,6 +42,51 @@ def recipe_to_dict(row):
 @app.get("/")
 def hello():
     return jsonify({"message": "Recipe Box API", "recipes": "/recipes"})
+
+
+@app.post("/register")
+def register():
+    data = request.get_json(silent=True)
+
+    if not data:
+        return jsonify({"error": "a JSON body is required"}), 400
+
+    username = data.get("username")
+    email = data.get("email")
+    password = data.get("password")
+
+    if (
+        not isinstance(username, str)
+        or not username.strip()
+        or not isinstance(email, str)
+        or not email.strip()
+        or not isinstance(password, str)
+        or not password
+    ):
+        return jsonify(
+            {"error": "username, email, and password are required"}
+        ), 400
+
+    db = get_db()
+    password_hash = generate_password_hash(password)
+
+    try:
+        cur = db.execute(
+            "INSERT INTO users (username, email, password_hash)"
+            " VALUES (?, ?, ?)",
+            (username.strip(), email.strip(), password_hash),
+        )
+        db.commit()
+    except sqlite3.IntegrityError:
+        return jsonify({"error": "username or email already exists"}), 409
+
+    return jsonify(
+        {
+            "id": cur.lastrowid,
+            "username": username.strip(),
+            "email": email.strip(),
+        }
+    ), 201
 
 
 @app.get("/recipes")
@@ -129,4 +174,4 @@ def delete_recipe(recipe_id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, port=5002)
